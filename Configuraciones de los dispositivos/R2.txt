@@ -1,0 +1,130 @@
+
+============
+R2
+============
+enable
+configure terminal
+hostname R2
+no ip domain-lookup
+banner motd #Ashly Merejo Savinon - 2026-0843#
+enable secret Cisco123
+line console 0
+password Cisco123
+login
+logging synchronous
+exec-timeout 5 0
+exit
+interface GigabitEthernet0/1/0
+ip address 8.43.75.106 255.255.255.252
+no shutdown
+exit
+interface GigabitEthernet0/1
+no ip address
+no shutdown
+exit
+interface GigabitEthernet0/1.300
+encapsulation dot1Q 300
+ip address 8.43.64.3 255.255.248.0
+ip helper-address 8.43.75.105
+standby version 2
+standby 300 ip 8.43.64.1
+standby 300 priority 110
+standby 300 preempt
+exit
+interface GigabitEthernet0/1.500
+encapsulation dot1Q 500
+ip address 8.43.75.35 255.255.255.224
+ip helper-address 8.43.75.105
+standby version 2
+standby 500 ip 8.43.75.33
+standby 500 priority 110
+standby 500 preempt
+exit
+interface GigabitEthernet0/1.999
+encapsulation dot1Q 999 native
+ip address 8.43.75.131 255.255.255.224
+standby version 2
+standby 999 ip 8.43.75.129
+standby 999 priority 110
+standby 999 preempt
+exit
+ip route 0.0.0.0 0.0.0.0 8.43.75.105
+end
+write memory
+
+
+============
+SW1
+============
+enable
+configure terminal
+hostname SW1
+no ip domain-lookup
+banner motd #Ashly Merejo Savinon - 2026-0843#
+enable secret Cisco123
+line console 0
+password Cisco123
+login
+logging synchronous
+exec-timeout 5 0
+exit
+vlan 300
+name Docentes
+vlan 500
+name Academicos
+vlan 999
+name Admin-Nativa
+vlan 7
+name Nativa
+exit
+spanning-tree mode rapid-pvst
+spanning-tree vlan 300,500,999 root secondary
+spanning-tree portfast bpduguard default
+interface range FastEthernet0/23 - 24
+switchport mode trunk
+switchport nonegotiate
+channel-group 1 mode active
+no shutdown
+exit
+interface port-channel 1
+switchport trunk native vlan 999
+switchport trunk allowed vlan 300,500,999
+switchport mode trunk
+switchport nonegotiate
+exit
+interface GigabitEthernet0/1
+switchport trunk native vlan 999
+switchport trunk allowed vlan 300,500,999
+switchport mode trunk
+switchport nonegotiate
+no shutdown
+exit
+interface range FastEthernet0/9 , FastEthernet0/17
+switchport mode access
+switchport access vlan 500
+switchport nonegotiate
+switchport port-security
+switchport port-security maximum 2
+switchport port-security violation shutdown
+switchport port-security mac-address sticky
+spanning-tree portfast
+spanning-tree bpduguard enable
+exit
+interface range FastEthernet0/5 - 6 , FastEthernet0/20
+switchport mode access
+switchport access vlan 300
+switchport nonegotiate
+switchport port-security
+switchport port-security maximum 2
+switchport port-security violation shutdown
+switchport port-security mac-address sticky
+spanning-tree portfast
+spanning-tree bpduguard enable
+exit
+interface range FastEthernet0/1 - 4 , FastEthernet0/7 - 8 , FastEthernet0/10 - 16 , FastEthernet0/18 - 19 , FastEthernet0/21 - 22 , GigabitEthernet0/2
+switchport mode access
+switchport access vlan 7
+shutdown
+exit
+end
+write memory
